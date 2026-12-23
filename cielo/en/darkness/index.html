@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky darkness map · CIELO</title>
+<meta name="description" content="The CIELO sky darkness map, free to download.">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icon.png">
+<link rel="alternate" hreflang="es" href="../../oscuridad/">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../en/"><img src="../../icon.svg" alt="" width="28" height="28">CIELO</a>
+<nav><a href="../../en/support/">Support</a><a href="../../en/privacy/">Privacy</a><a href="../../oscuridad/" lang="es" hreflang="es">Español</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Sky darkness map</h1>
+<p class="lead">The map CIELO uses to tell how dark a place is. You can download, use and modify it.</p>
+<div class="card">
+<p><strong><a href="../../oscuridad/sky-darkness-chile.bin" download>Chile and neighboring areas</a></strong></p>
+<p class="muted">177 KB, cells of about 1.9 km. From 17° to 56.5° S and from 66° to 76° W.</p>
+<p><strong><a href="../../oscuridad/sky-darkness-world.bin" download>World</a></strong></p>
+<p class="muted">3.2 MB, cells of about 3.7 km. From 65° S to 75° N.</p>
+</div>
+<h2>What it contains</h2>
+<p>Each cell stores the ratio of artificial to natural sky light, averaged over the whole sky. 0 is a sky with no artificial light, and 1 is a sky twice as bright as its natural level. The data is from 2025.</p>
+<p>It is an estimate. At seven observatories in Chile, the result is between 0.9 and 2.2 times that of a published model. It does not account for hills, clouds or very nearby lights.</p>
+<h2>Source and changes</h2>
+<p>This product was made utilizing VIIRS Nighttime Lights data (VNL V2.2, 2025 annual average) produced by the <a href="https://eogdata.mines.edu/products/vnl">Earth Observation Group</a>, Payne Institute for Public Policy, Colorado School of Mines, available under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>.</p>
+<p><strong>The data was modified:</strong> CIELO converted the light measured by the satellite into sky brightness, using the model by <a href="https://repository.library.noaa.gov/view/noaa/21007">Duriscoe et al. (2018)</a>, and reduced the resolution. The Earth Observation Group has not reviewed or endorsed this map.</p>
+<h2>License</h2>
+<p>The map is published under the same <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. You can use it for any purpose if you credit the Earth Observation Group and CIELO, link to the license and state your changes.</p>
+<h2>Format</h2>
+<details><summary>How to read the files</summary>
+<p>Numbers are little-endian. First, 44 bytes: the text <code>SKD1</code>; rows, columns, block side and year, as 32-bit integers; and north, west and step in degrees, as 64-bit floats, measured at the edge of the first cell.</p>
+<p>Next comes a table of 32-bit integers with the start of each block and the end of the last one, counted from the end of the table. Then come the blocks, from left to right and north to south. An empty block is all zeros. The rest are DEFLATE-compressed with one byte per cell, stored as the difference from the one to its left.</p>
+<p>A cell's value <code>v</code> stands for the ratio 0.01 · 2<sup>v/8</sup>. A 0 means 0.01 or less.</p>
+<p>Python example that returns the cell value without interpolation:</p>
+<pre style="overflow-x:auto;font-size:13px;line-height:1.45"><code>import struct, zlib
+data = open("sky-darkness-chile.bin", "rb").read()
+rows, columns, side, year, north, west, step = struct.unpack("&lt;4I3d", data[4:44])
+across = -(-columns // side)
+count = -(-rows // side) * across
+offsets = struct.unpack(f"&lt;{count + 1}I", data[44:48 + 4 * count])
+body = 48 + 4 * count
+
+def ratio(latitude, longitude):
+    r, c = int((north - latitude) / step), int((longitude - west) / step)
+    i = r // side * across + c // side
+    block = zlib.decompress(data[body + offsets[i]:body + offsets[i + 1]], -15) if offsets[i + 1] &gt; offsets[i] else b""
+    v = 0
+    for x in range(c % side + 1):
+        v = (v + (block[r % side * side + x] if block else 0)) % 256
+    return 0.01 * 2 ** (v / 8)
+
+print(ratio(-33.4372, -70.6344))  # Santiago</code></pre>
+</details>
+
+</div></main>
+<footer><div class="wrap"><span>© 2026 Diego Martínez</span><a href="../../en/support/">Support</a><a href="../../en/privacy/">Privacy</a><a href="mailto:diegomartinezpavez@icloud.com">diegomartinezpavez@icloud.com</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de oscuridad del cielo · CIELO</title>
+<meta name="description" content="Mapa de oscuridad del cielo de CIELO, libre para descargar.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="alternate" hreflang="en" href="../en/darkness/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../icon.svg" alt="" width="28" height="28">CIELO</a>
+<nav><a href="../soporte/">Soporte</a><a href="../privacidad/">Privacidad</a><a href="../en/darkness/" lang="en" hreflang="en">English</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Mapa de oscuridad del cielo</h1>
+<p class="lead">El mapa que usa CIELO para decir qué tan oscuro es un lugar. Puedes descargarlo, usarlo y modificarlo.</p>
+<div class="card">
+<p><strong><a href="sky-darkness-chile.bin" download>Chile y la franja vecina</a></strong></p>
+<p class="muted">177 KB, celdas de unos 1,9 km. De 17° a 56,5° S y de 66° a 76° O.</p>
+<p><strong><a href="sky-darkness-world.bin" download>Mundo</a></strong></p>
+<p class="muted">3,2 MB, celdas de unos 3,7 km. De 65° S a 75° N.</p>
+</div>
+<h2>Qué contiene</h2>
+<p>Cada celda guarda la razón entre la luz artificial y la luz natural del cielo, promediada en todo el cielo. Un 0 es un cielo sin luz artificial y un 1 es un cielo con el doble de su brillo natural. Los datos son de 2025.</p>
+<p>Es una estimación. En siete observatorios de Chile, el resultado queda entre 0,9 y 2,2 veces el de un modelo publicado. No considera cerros, nubes ni luces muy cercanas.</p>
+<h2>Fuente y cambios</h2>
+<p>Este mapa se hizo con datos de luces nocturnas VIIRS (VNL V2.2, promedio anual de 2025) producidos por el <a href="https://eogdata.mines.edu/products/vnl">Earth Observation Group</a>, Payne Institute for Public Policy, Colorado School of Mines, publicados con <a href="https://creativecommons.org/licenses/by/4.0/">licencia CC BY 4.0</a>.</p>
+<p><strong>Los datos fueron modificados:</strong> CIELO convirtió la luz que mide el satélite en brillo del cielo, con el modelo de <a href="https://repository.library.noaa.gov/view/noaa/21007">Duriscoe et al. (2018)</a>, y redujo la resolución. El Earth Observation Group no revisó ni respalda este mapa.</p>
+<h2>Licencia</h2>
+<p>El mapa se publica con la misma <a href="https://creativecommons.org/licenses/by/4.0/">licencia CC BY 4.0</a>. Puedes usarlo con cualquier fin si das crédito al Earth Observation Group y a CIELO, enlazas la licencia e indicas tus cambios.</p>
+<h2>Formato</h2>
+<details><summary>Cómo leer los archivos</summary>
+<p>Los números van en little-endian. Primero, 44 bytes: el texto <code>SKD1</code>; filas, columnas, lado del bloque y año, como enteros de 32 bits; y norte, oeste y paso en grados, como decimales de 64 bits, medidos en el borde de la primera celda.</p>
+<p>Sigue una tabla de enteros de 32 bits con el inicio de cada bloque y el final del último, contados desde el fin de la tabla. Después vienen los bloques, de izquierda a derecha y de norte a sur. Un bloque vacío es todo ceros. Los demás están comprimidos con DEFLATE y tienen un byte por celda, guardado como diferencia con el de su izquierda.</p>
+<p>El valor <code>v</code> de una celda equivale a la razón 0,01 · 2<sup>v/8</sup>. Un 0 significa 0,01 o menos.</p>
+<p>Ejemplo en Python, que da el valor de la celda sin interpolar:</p>
+<pre style="overflow-x:auto;font-size:13px;line-height:1.45"><code>import struct, zlib
+data = open("sky-darkness-chile.bin", "rb").read()
+rows, columns, side, year, north, west, step = struct.unpack("&lt;4I3d", data[4:44])
+across = -(-columns // side)
+count = -(-rows // side) * across
+offsets = struct.unpack(f"&lt;{count + 1}I", data[44:48 + 4 * count])
+body = 48 + 4 * count
+
+def ratio(latitude, longitude):
+    r, c = int((north - latitude) / step), int((longitude - west) / step)
+    i = r // side * across + c // side
+    block = zlib.decompress(data[body + offsets[i]:body + offsets[i + 1]], -15) if offsets[i + 1] &gt; offsets[i] else b""
+    v = 0
+    for x in range(c % side + 1):
+        v = (v + (block[r % side * side + x] if block else 0)) % 256
+    return 0.01 * 2 ** (v / 8)
+
+print(ratio(-33.4372, -70.6344))  # Santiago</code></pre>
+</details>
+
+</div></main>
+<footer><div class="wrap"><span>© 2026 Diego Martínez</span><a href="../soporte/">Soporte</a><a href="../privacidad/">Privacidad</a><a href="mailto:diegomartinezpavez@icloud.com">diegomartinezpavez@icloud.com</a></div></footer>
+</body>
+</html>
