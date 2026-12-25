@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos de mareas de Chile · CIELO</title>
+<meta name="description" content="Datos de mareas de la costa de Chile que usa CIELO, libres para descargar.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="alternate" hreflang="en" href="../en/tides/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../icon.svg" alt="" width="28" height="28">CIELO</a>
+<nav><a href="../soporte/">Soporte</a><a href="../privacidad/">Privacidad</a><a href="../en/tides/" lang="en" hreflang="en">English</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Datos de mareas de la costa de Chile</h1>
+<p class="lead">Los datos con que CIELO calcula las mareas. Puedes descargarlos, usarlos y modificarlos.</p>
+<div class="card">
+<p><strong><a href="eot20-chile.bin" download>Costa de Chile</a></strong></p>
+<p class="muted">213 KB, 2.964 celdas de 1/8° (unos 14 km). Chile continental, Juan Fernández, Desventuradas y Rapa Nui.</p>
+</div>
+<h2>Qué contiene</h2>
+<p>Cada celda guarda la amplitud y la fase de 17 componentes de la marea. Con ellas se calcula la altura del mar en cualquier fecha, sobre el nivel medio.</p>
+<p>Es una estimación y no sirve para navegar. En canales y fiordos el error es mayor.</p>
+<h2>Fuente y cambios</h2>
+<p>Hart-Davis, M., Piccioni, G., Dettmering, D., Schwatke, C., Passaro, M., Seitz, F. (2021). <em>EOT20 - A global Empirical Ocean Tide model from multi-mission satellite altimetry</em>. SEANOE. <a href="https://doi.org/10.17882/79489">https://doi.org/10.17882/79489</a>, con <a href="https://creativecommons.org/licenses/by/4.0/">licencia CC BY 4.0</a>.</p>
+<p><strong>Los datos fueron modificados:</strong> CIELO recortó las mareas oceánicas a la costa de Chile, las pasó a otro formato y las redondeó a 0,2 mm. Los autores de EOT20 no revisaron ni respaldan esta versión.</p>
+<h2>Licencia</h2>
+<p>Estos datos se publican con la misma <a href="https://creativecommons.org/licenses/by/4.0/">licencia CC BY 4.0</a>, sin garantías. Puedes usarlos con cualquier fin si citas a los autores de EOT20 y a CIELO, enlazas la licencia e indicas tus cambios.</p>
+<h2>Formato</h2>
+<details><summary>Cómo leer el archivo</summary>
+<p>Los números van en little-endian. Primero, 8 bytes: el texto <code>TID1</code> y la cantidad de celdas, como entero sin signo de 32 bits.</p>
+<p>Después vienen las celdas, de 72 bytes cada una, como enteros de 16 bits con signo: latitud y longitud del centro, en octavos de grado, y 17 pares con A·cos(g) y A·sen(g), en quintos de milímetro. A es la amplitud y g, la fase respecto de Greenwich.</p>
+<p>Ejemplo en Python, que da la amplitud en centímetros y la fase en grados:</p>
+<pre style="overflow-x:auto;font-size:13px;line-height:1.45"><code>import math, struct
+names = "2N2 J1 K1 K2 M2 M4 MF MM N2 O1 P1 Q1 S1 S2 SA SSA T2".split()
+data = open("eot20-chile.bin", "rb").read()
+count, = struct.unpack("&lt;I", data[4:8])
+cells = {}
+for i in range(count):
+    row, column, *v = struct.unpack_from("&lt;36h", data, 8 + 72 * i)
+    cells[row / 8, column / 8] = {n: (math.hypot(a, b) / 50, math.degrees(math.atan2(b, a)) % 360)
+                                  for n, a, b in zip(names, v[::2], v[1::2])}
+
+# Componente M2 en la celda de mar frente a Valparaíso
+print(cells[-33.0, -71.75]["M2"])</code></pre>
+</details>
+
+</div></main>
+<footer><div class="wrap"><span>© 2026 Diego Martínez</span><a href="../soporte/">Soporte</a><a href="../privacidad/">Privacidad</a><a href="mailto:diegomartinezpavez@icloud.com">diegomartinezpavez@icloud.com</a></div></footer>
+</body>
+</html>
