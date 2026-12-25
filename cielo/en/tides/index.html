@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide data for Chile · CIELO</title>
+<meta name="description" content="The tide data for the coast of Chile used by CIELO, free to download.">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icon.png">
+<link rel="alternate" hreflang="es" href="../../mareas/">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../en/"><img src="../../icon.svg" alt="" width="28" height="28">CIELO</a>
+<nav><a href="../../en/support/">Support</a><a href="../../en/privacy/">Privacy</a><a href="../../mareas/" lang="es" hreflang="es">Español</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Tide data for the coast of Chile</h1>
+<p class="lead">The data CIELO uses to calculate tides. You can download, use and modify it.</p>
+<div class="card">
+<p><strong><a href="../../mareas/eot20-chile.bin" download>Coast of Chile</a></strong></p>
+<p class="muted">213 KB, 2,964 cells of 1/8° (about 14 km). Mainland Chile, Juan Fernández, Desventuradas and Rapa Nui.</p>
+</div>
+<h2>What it contains</h2>
+<p>Each cell stores the amplitude and phase of 17 tidal constituents. They give the sea height on any date, relative to mean sea level.</p>
+<p>It is an estimate and must not be used for navigation. The error is larger in channels and fjords.</p>
+<h2>Source and changes</h2>
+<p>Hart-Davis, M., Piccioni, G., Dettmering, D., Schwatke, C., Passaro, M., Seitz, F. (2021). <em>EOT20 - A global Empirical Ocean Tide model from multi-mission satellite altimetry</em>. SEANOE. <a href="https://doi.org/10.17882/79489">https://doi.org/10.17882/79489</a>, available under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>.</p>
+<p><strong>The data was modified:</strong> CIELO cropped the ocean tides to the coast of Chile, converted them to another format and rounded them to 0.2 mm. The EOT20 authors have not reviewed or endorsed this version.</p>
+<h2>License</h2>
+<p>This data is published under the same <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>, without warranties. You can use it for any purpose if you cite the EOT20 authors and CIELO, link to the license and state your changes.</p>
+<h2>Format</h2>
+<details><summary>How to read the file</summary>
+<p>Numbers are little-endian. First, 8 bytes: the text <code>TID1</code> and the number of cells, as an unsigned 32-bit integer.</p>
+<p>Then come the cells, 72 bytes each, as signed 16-bit integers: latitude and longitude of the center, in eighths of a degree, and 17 pairs with A·cos(g) and A·sin(g), in fifths of a millimeter. A is the amplitude and g is the Greenwich phase lag.</p>
+<p>Python example that returns the amplitude in centimeters and the phase in degrees:</p>
+<pre style="overflow-x:auto;font-size:13px;line-height:1.45"><code>import math, struct
+names = "2N2 J1 K1 K2 M2 M4 MF MM N2 O1 P1 Q1 S1 S2 SA SSA T2".split()
+data = open("eot20-chile.bin", "rb").read()
+count, = struct.unpack("&lt;I", data[4:8])
+cells = {}
+for i in range(count):
+    row, column, *v = struct.unpack_from("&lt;36h", data, 8 + 72 * i)
+    cells[row / 8, column / 8] = {n: (math.hypot(a, b) / 50, math.degrees(math.atan2(b, a)) % 360)
+                                  for n, a, b in zip(names, v[::2], v[1::2])}
+
+# M2 constituent at the sea cell off Valparaíso
+print(cells[-33.0, -71.75]["M2"])</code></pre>
+</details>
+
+</div></main>
+<footer><div class="wrap"><span>© 2026 Diego Martínez</span><a href="../../en/support/">Support</a><a href="../../en/privacy/">Privacy</a><a href="mailto:diegomartinezpavez@icloud.com">diegomartinezpavez@icloud.com</a></div></footer>
+</body>
+</html>
