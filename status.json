@@ -1,0 +1,113 @@
+{
+  "repo": "diegoimm.github.io",
+  "project": "Sitio personal",
+  "url": "https://github.com/DiegoIMM/DiegoIMM.github.io",
+  "default_branch": "main",
+  "generated_at": "2026-12-26T12:12:25Z",
+  "default": {
+    "branch": "main",
+    "sha": "a4202cb6164fe73ae6091c935eb5d794e874a856",
+    "short": "a4202cb",
+    "date": "2026-12-25T18:04:20Z",
+    "message": "Merge pull request #6 from DiegoIMM/claude/cielo-mareas",
+    "state": "success",
+    "checks": [
+      {
+        "name": "deploy",
+        "app": "github-actions",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/DiegoIMM/DiegoIMM.github.io/actions/runs/51826314973/job/160224779930",
+        "completed_at": "2026-12-25T18:05:07Z"
+      },
+      {
+        "name": "report-build-status",
+        "app": "github-actions",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/DiegoIMM/DiegoIMM.github.io/actions/runs/51826314973/job/160224779735",
+        "completed_at": "2026-12-25T18:05:01Z"
+      },
+      {
+        "name": "build",
+        "app": "github-actions",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/DiegoIMM/DiegoIMM.github.io/actions/runs/51826314973/job/160224610712",
+        "completed_at": "2026-12-25T18:04:49Z"
+      }
+    ],
+    "tests": {
+      "total": 0,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 0,
+      "known": false
+    },
+    "failures": [],
+    "blocked": [],
+    "version": null
+  },
+  "prod_status": {
+    "branch": "main",
+    "sha": "a4202cb6164fe73ae6091c935eb5d794e874a856",
+    "short": "a4202cb",
+    "date": "2026-12-25T18:04:20Z",
+    "message": "Merge pull request #6 from DiegoIMM/claude/cielo-mareas",
+    "state": "success",
+    "checks": [
+      {
+        "name": "deploy",
+        "app": "github-actions",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/DiegoIMM/DiegoIMM.github.io/actions/runs/51826314973/job/160224779930",
+        "completed_at": "2026-12-25T18:05:07Z"
+      },
+      {
+        "name": "report-build-status",
+        "app": "github-actions",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/DiegoIMM/DiegoIMM.github.io/actions/runs/51826314973/job/160224779735",
+        "completed_at": "2026-12-25T18:05:01Z"
+      },
+      {
+        "name": "build",
+        "app": "github-actions",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/DiegoIMM/DiegoIMM.github.io/actions/runs/51826314973/job/160224610712",
+        "completed_at": "2026-12-25T18:04:49Z"
+      }
+    ],
+    "tests": {
+      "total": 0,
+      "failed": 0,
+      "skipped": 0,
+      "warnings": 0,
+      "known": false
+    },
+    "failures": [],
+    "blocked": [],
+    "version": null
+  },
+  "beta_status": null,
+  "prod_branch": "main",
+  "beta_branch": null,
+  "prod_version": null,
+  "beta_version": null,
+  "prod_tag": null,
+  "beta_tag": null,
+  "pending_tags": [],
+  "tests": {
+    "total": 0,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 0,
+    "known": false
+  },
+  "failures": [],
+  "blocked_billing": false,
+  "archived": false
+}
